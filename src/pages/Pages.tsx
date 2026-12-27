@@ -1,5 +1,6 @@
 import { ABOUT, HOME } from '../content/pages.ts';
 import { href } from './routes.ts';
+import { CONTACT_EMAIL, mailto } from '../content/contact.ts';
 
 export function HomePage() {
   return (
@@ -39,6 +40,17 @@ export function AboutPage() {
         <dt>How to cite</dt>
         <dd>{ABOUT.citeAs}</dd>
       </dl>
+      <section className="about-section" aria-labelledby="about-author">
+        <h2 id="about-author">{ABOUT.authorTitle}</h2>
+        <p>
+          {ABOUT.author}
+          <br />
+          {ABOUT.affiliation}
+        </p>
+        <p>
+          {ABOUT.contactLabel}: <a href={mailto()}>{CONTACT_EMAIL}</a>
+        </p>
+      </section>
     </div>
   );
 }

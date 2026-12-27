@@ -1554,3 +1554,8 @@ a {
     gap: 0;
   }
 }
+
+/* About page: author and citation sections. */
+.about-section {
+  margin-top: 32px;
+}

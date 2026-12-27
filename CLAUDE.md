@@ -202,7 +202,9 @@ Mark placeholder values visibly in the UI ("provisional").
    (with (i)), parameter controls limited by the process profile, wafer setup,
    live preview (wafer / grid / close-up, layer toggles), checks panel, download.
 4. Fabrication protocol — two-layer process, steps from Ben (placeholder for now).
-5. About / Cite — paper, DOI, GitHub, how to cite.
+5. About / Cite — paper, DOI, GitHub, how to cite; "About the author" with the
+   contact address (one config value, `src/content/contact.ts`, a test checks it
+   is written nowhere else).
 
 Download bundle: `.gds`, manifest `.csv` (grid positions + parameters), spec `.json`,
 an auto-generated methods paragraph `.txt` and a KLayout layer-properties `.lyp`

@@ -37,6 +37,10 @@ export const ABOUT = {
   doi: '[DOI]',
   github: 'https://github.com/em-grid-designer/em-grid-designer.github.io',
   citeAs: '[How to cite: full reference once the paper is published]',
+  authorTitle: 'About the author',
+  author: 'Ben Lagemi',
+  affiliation: 'Engel lab, Bio-Microsystems Lab, Technion – Israel Institute of Technology',
+  contactLabel: 'Contact',
 };
 
 // REVIEW: all texts of the "User experiences" page.
