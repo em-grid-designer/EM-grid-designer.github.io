@@ -204,7 +204,8 @@ Mark placeholder values visibly in the UI ("provisional").
 4. Fabrication protocol — two-layer process, steps from Ben (placeholder for now).
 5. About / Cite — paper, DOI, GitHub, how to cite; "About the author" with the
    contact address (one config value, `src/content/contact.ts`, a test checks it
-   is written nowhere else).
+   is written nowhere else); "Builds on" cites Avrahami et al. 2026 exactly as
+   given (`src/content/pages.test.ts` checks the text).
 
 Footer on every page (`src/components/SiteFooter.tsx`, small and muted): design
 ideas by email (the address from `src/content/contact.ts`), About / Cite, GitHub.

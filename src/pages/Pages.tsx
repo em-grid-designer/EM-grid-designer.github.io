@@ -40,6 +40,12 @@ export function AboutPage() {
         <dt>How to cite</dt>
         <dd>{ABOUT.citeAs}</dd>
       </dl>
+      <section className="about-section" aria-labelledby="about-builds-on">
+        <h2 id="about-builds-on">{ABOUT.buildsOnTitle}</h2>
+        <p className="citation">
+          {ABOUT.buildsOn.reference} <a href={ABOUT.buildsOn.doi}>{ABOUT.buildsOn.doi}</a>
+        </p>
+      </section>
       <section className="about-section" aria-labelledby="about-author">
         <h2 id="about-author">{ABOUT.authorTitle}</h2>
         <p>

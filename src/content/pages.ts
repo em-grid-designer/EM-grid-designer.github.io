@@ -37,6 +37,13 @@ export const ABOUT = {
   doi: '[DOI]',
   github: 'https://github.com/em-grid-designer/em-grid-designer.github.io',
   citeAs: '[How to cite: full reference once the paper is published]',
+  buildsOnTitle: 'Builds on',
+  // Exactly as given by the author: do not change or complete. The DOI is shown as a link.
+  buildsOn: {
+    reference:
+      'A. Avrahami, N. Ben Asher, R. Zalk, N. Logvina, L. Engel, "Gold Electron Microscopy Grids with Anisotropic Foil Geometry Enable On-Grid Contact Guidance", ACS Applied Materials & Interfaces 18(42), 57081–57090 (2026).',
+    doi: 'https://doi.org/10.1021/acsami.6c12639',
+  },
   authorTitle: 'About the author',
   author: 'Ben Lagemi',
   affiliation: 'Engel lab, Bio-Microsystems Lab, Technion – Israel Institute of Technology',
