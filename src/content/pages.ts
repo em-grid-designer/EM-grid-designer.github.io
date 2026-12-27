@@ -18,6 +18,7 @@ export const HOME = {
     text: 'Answer a few questions about your experiment and get two or three suggested designs, with reasons.',
     button: 'Help me choose',
   },
+  galleryTitle: 'Or start from an example',
 };
 
 export const HELP = {

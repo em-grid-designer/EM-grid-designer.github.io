@@ -1603,3 +1603,157 @@ a {
 .citation a {
   overflow-wrap: anywhere;
 }
+
+/* ---------- home page ----------
+   Background: the engine-drawn grid (public/home/bg-grid.svg) and a close-up
+   of its foil holes (bg-zoom.svg), used as masks and filled with --home-art,
+   a colour so close to --bg that all text keeps AA contrast on top
+   (src/content/home-gallery.test.ts checks it). The grid turns very slowly,
+   unless the user prefers reduced motion. */
+:root {
+  --home-art: #ebe4d6;
+}
+
+:root[data-theme='dark'] {
+  --home-art: #1e2329;
+}
+
+.home {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: -16px;
+  padding: 16px;
+  /* Room for the background grid below short content (header and footer excluded). */
+  min-height: max(calc(100vh - 150px), 820px);
+  box-sizing: border-box;
+}
+
+.home-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.home-art-grid,
+.home-art-zoom {
+  position: absolute;
+  background: var(--home-art);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+.home-art-grid {
+  width: min(78vw, 860px);
+  aspect-ratio: 1;
+  top: -60px;
+  right: max(-180px, calc(50% - 760px));
+  -webkit-mask-image: var(--art-grid);
+  mask-image: var(--art-grid);
+  animation: home-art-turn 360s linear infinite;
+  will-change: transform;
+}
+
+.home-art-zoom {
+  width: min(22vw, 260px);
+  aspect-ratio: 1;
+  top: 600px;
+  left: max(16px, calc(50% - 660px));
+  -webkit-mask-image: var(--art-zoom);
+  mask-image: var(--art-zoom);
+}
+
+@keyframes home-art-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-art-grid {
+    animation: none;
+  }
+}
+
+.home-content {
+  position: relative;
+}
+
+.home .lead {
+  color: var(--fg);
+}
+
+.gallery {
+  margin-top: 40px;
+}
+
+.gallery h2 {
+  font-size: 0.95rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.gallery-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+.gallery-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 10px 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--fg);
+  text-decoration: none;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.gallery-card:hover,
+.gallery-card:focus-visible {
+  border-color: var(--accent);
+}
+
+.gallery-thumb img {
+  display: block;
+  width: 100%;
+  max-width: 120px;
+  height: auto;
+}
+
+[data-theme='light'] .theme-dark-only,
+[data-theme='dark'] .theme-light-only {
+  display: none !important;
+}
+
+@media (max-width: 899px) {
+  .gallery-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .home-art-grid {
+    width: 115vw;
+    top: 40px;
+    right: -45vw;
+  }
+
+  .home-art-zoom {
+    display: none;
+  }
+}

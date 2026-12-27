@@ -192,6 +192,14 @@ Mark placeholder values visibly in the UI ("provisional").
 
 ## Pages
 1. Home — two entries: "I know what I want" → Designer; "Help me choose" → Questionnaire.
+   Below them a gallery of 5 examples (`src/content/home-gallery.ts`; each opens
+   via its spec link). Thumbnails (light + dark file) and the faint background
+   (grid + foil close-up, CSS masks filled with `--home-art`, slow rotation off
+   under prefers-reduced-motion) are SVGs in `public/home/`, drawn by the engine
+   with `node scripts/home-art.ts`; the page loads only these static files.
+   `src/content/home-gallery.test.ts` checks: every example passes all design
+   checks with no failure and no foil-span warning, the files are up to date,
+   and text on the background keeps 4.5:1 in both themes.
 2. Help me choose — questions about the experiment (sample type, cryo or RT,
    cells grown on grid, tomography vs single particle, correlative LM) → 2–3
    recommended designs with reasons → "Open in designer" opens it in a new tab
