@@ -9,6 +9,7 @@ import type { DesignSpec } from './engine/index.ts';
 import { Logo } from './components/Logo.tsx';
 import { specFromHash } from './designer/specLink.ts';
 import { ThemeToggle } from './components/ThemeToggle.tsx';
+import { SiteFooter } from './components/SiteFooter.tsx';
 
 export function App() {
   const route = useRoute();
@@ -63,6 +64,7 @@ export function App() {
         {route === '/protocol' && <ProtocolPage />}
         {route === '/about' && <AboutPage />}
       </main>
+      <SiteFooter />
     </>
   );
 }

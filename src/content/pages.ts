@@ -43,6 +43,13 @@ export const ABOUT = {
   contactLabel: 'Contact',
 };
 
+// Footer on every page; the address comes from contact.ts.
+export const FOOTER = {
+  idea: 'Have an idea for a grid design the site can’t make yet? Email',
+  about: 'About / Cite',
+  github: 'GitHub',
+};
+
 // REVIEW: all texts of the "User experiences" page.
 export const EXPERIENCES_PAGE = {
   title: 'User experiences',

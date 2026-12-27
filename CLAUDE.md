@@ -206,6 +206,9 @@ Mark placeholder values visibly in the UI ("provisional").
    contact address (one config value, `src/content/contact.ts`, a test checks it
    is written nowhere else).
 
+Footer on every page (`src/components/SiteFooter.tsx`, small and muted): design
+ideas by email (the address from `src/content/contact.ts`), About / Cite, GitHub.
+
 Download bundle: `.gds`, manifest `.csv` (grid positions + parameters), spec `.json`,
 an auto-generated methods paragraph `.txt` and a KLayout layer-properties `.lyp`
 (the chosen layer colours, stipples and names; File > Load Layer Properties).
