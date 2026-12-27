@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { HELP } from '../content/pages.ts';
 import { CANDIDATES } from '../content/recommendations.ts';
-import { pruneAnswers, recommend, specFor, visibleQuestions, type Answers } from '../designer/recommend.ts';
-import type { DesignSpec } from '../engine/index.ts';
+import { loadAnswers, pruneAnswers, recommend, saveAnswers, specFor, visibleQuestions, type Answers } from '../designer/recommend.ts';
+import { designerLink } from '../designer/specLink.ts';
 import { MESH_CONVENTION_UM } from '../engine/index.ts';
 import type { Candidate } from '../content/recommendations.ts';
 
@@ -34,8 +34,10 @@ function describe(c: Candidate): string {
   return `${mesh} · ${film}`;
 }
 
-export function HelpPage({ onOpen }: { onOpen: (spec: DesignSpec) => void }) {
-  const [answers, setAnswers] = useState<Answers>({});
+export function HelpPage() {
+  // Kept in sessionStorage, so the answers survive leaving the page in this tab.
+  const [answers, setAnswers] = useState<Answers>(loadAnswers);
+  useEffect(() => saveAnswers(answers), [answers]);
   const results = useMemo(() => recommend(answers, CANDIDATES), [answers]);
   const shown = visibleQuestions(answers);
   const answered = shown.filter((q) => answers[q.id]).length;
@@ -80,9 +82,11 @@ export function HelpPage({ onOpen }: { onOpen: (spec: DesignSpec) => void }) {
             <li key={r.candidate.id} className="result panel">
               <div className="result-head">
                 <strong>{r.candidate.name}</strong>
-                <button type="button" className="primary" onClick={() => onOpen(specFor(r.candidate))}>
+                {/* A new tab, so this questionnaire stays as it is. */}
+                <a className="primary button-link" href={designerLink(specFor(r.candidate))} target="_blank" rel="noopener">
                   {HELP.openButton}
-                </button>
+                  <span className="visually-hidden"> (opens in a new tab)</span>
+                </a>
               </div>
               <p className="note">{describe(r.candidate)}</p>
               {r.reasons.length > 0 ? (

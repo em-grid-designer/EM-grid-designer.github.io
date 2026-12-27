@@ -77,3 +77,35 @@ export function specFor(c: Candidate): DesignSpec {
   s.designs[0].film = structuredClone(c.film);
   return s;
 }
+
+/** sessionStorage key of the questionnaire answers (kept while the tab is open). */
+export const ANSWERS_KEY = 'em-grid-designer:help-answers';
+
+/**
+ * Saved answers of this tab, without unknown questions or options and
+ * without answers to hidden questions. Empty when storage is unavailable.
+ */
+export function loadAnswers(questions: Question[] = QUESTIONS): Answers {
+  try {
+    const raw: unknown = JSON.parse(sessionStorage.getItem(ANSWERS_KEY) ?? 'null');
+    if (!raw || typeof raw !== 'object') return {};
+    const out: Answers = {};
+    for (const q of questions) {
+      const v = (raw as Record<string, unknown>)[q.id];
+      if (typeof v === 'string' && q.options.some((o) => o.id === v)) out[q.id] = v;
+    }
+    return pruneAnswers(out, questions);
+  } catch {
+    return {};
+  }
+}
+
+/** Save the answers for this tab (ignored when storage is unavailable). */
+export function saveAnswers(answers: Answers): void {
+  try {
+    if (Object.keys(answers).length === 0) sessionStorage.removeItem(ANSWERS_KEY);
+    else sessionStorage.setItem(ANSWERS_KEY, JSON.stringify(answers));
+  } catch {
+    // Private mode or storage disabled: the answers just are not kept.
+  }
+}

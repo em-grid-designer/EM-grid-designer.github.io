@@ -61,7 +61,7 @@ function memoryFor(d: GridDesign): TypeMemory {
   return { mesh: { [d.grid.mesh.type]: d.grid.mesh }, film: { [d.film.type]: d.film } };
 }
 
-export function Designer({ initial }: { initial?: DesignSpec }) {
+export function Designer({ initial, initialError }: { initial?: DesignSpec; initialError?: string }) {
   const [spec, setSpec] = useState<DesignSpec>(() => (initial ? structuredClone(initial) : defaultSpec()));
   const [active, setActive] = useState(0);
   // Remember the parameters of each mesh type per design while the user switches types.
@@ -429,7 +429,7 @@ export function Designer({ initial }: { initial?: DesignSpec }) {
     }
   };
 
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(initialError ?? null);
   const loadFile = async (file: File) => {
     try {
       const next = loadSpec(JSON.parse(await file.text()));

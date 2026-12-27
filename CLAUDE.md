@@ -194,7 +194,10 @@ Mark placeholder values visibly in the UI ("provisional").
 1. Home — two entries: "I know what I want" → Designer; "Help me choose" → Questionnaire.
 2. Help me choose — questions about the experiment (sample type, cryo or RT,
    cells grown on grid, tomography vs single particle, correlative LM) → 2–3
-   recommended designs with reasons → opens Designer prefilled.
+   recommended designs with reasons → "Open in designer" opens it in a new tab
+   (`#/designer?spec=<base64url JSON>`, `src/designer/specLink.ts`, read like
+   "Load design": loadSpec, then the usual validation; a damaged link shows an
+   error over the default design). The answers stay in sessionStorage for the tab.
 3. Designer — grid catalog cards (with an (i) info popover each), film catalog cards
    (with (i)), parameter controls limited by the process profile, wafer setup,
    live preview (wafer / grid / close-up, layer toggles), checks panel, download.
