@@ -239,19 +239,24 @@ an auto-generated methods paragraph `.txt` and a KLayout layer-properties `.lyp`
 (the chosen layer colours, stipples and names; File > Load Layer Properties).
 
 ## How to add an experience (User experiences page)
-Submissions come in through the external form (link in
-`src/content/experiences-config.ts`); the site never collects data itself.
+Submissions come in through the external form (`FORM_URL` in
+`src/content/experiences-config.ts`: a free-text description, optional name /
+institution / email, consent); the site never collects data itself.
 To publish one:
-1. Copy the form answer into a new entry at the top of `EXPERIENCES` in
-   `src/content/experiences.ts` (fields and an example are in that file).
-   Leave `name` and `institution` out unless the submitter agreed to show them.
-2. Check consent: publish only if the consent box is ticked; set `consent: true`.
-   Check that the submitter owns the images and gave a licence.
-3. Add images to `public/experiences/` (e.g. `public/experiences/<id>-1.jpg`,
-   resized to about 1600 px wide) and list them with alt text, credit and licence.
-4. If they sent a design spec, save it as `src/content/experiences/<id>.json`
-   and import it as the entry's `spec` (then "Open this design" appears).
-5. Run `npm test`: `src/content/experiences.test.ts` checks every entry, its
+1. Check consent: publish only if the consent box is ticked; set `consent: true`.
+2. Add a new entry at the top of `EXPERIENCES` in `src/content/experiences.ts`
+   (fields and examples are in that file). Required: `id` (lowercase with
+   dashes, not shown), `title`, `date` (YYYY-MM-DD) and `text` (the description;
+   a blank line starts a new paragraph). Add `name` and `institution` only if
+   the submitter agreed to show them. Never copy the email address (it is only
+   for questions; a test refuses email addresses in published text).
+3. Optional, only if the submitter sent it: `gridType`, `filmType`, `route`
+   (shown as tags, and used by the filters, which appear once two entries
+   differ), images in `public/experiences/<id>-1.jpg` (about 1600 px wide)
+   listed with alt text, credit and licence (check the submitter owns them),
+   and a design spec saved as `src/content/experiences/<id>.json` and imported
+   as `spec` (then "Open this design" appears).
+4. Run `npm test`: `src/content/experiences.test.ts` checks every entry, its
    images and that its spec loads. Then commit and push.
 
 ## Content

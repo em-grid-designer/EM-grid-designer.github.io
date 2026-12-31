@@ -18,43 +18,45 @@ export interface ExperienceImage {
 }
 
 export interface Experience {
-  /** Unique, lowercase with dashes; also the name of the spec file. */
+  /** Unique, lowercase with dashes; also names the image and spec files. Not shown. */
   id: string;
   title: string;
-  /** Date of the submission or of the experiment, YYYY-MM-DD. */
+  /** Date of the submission, YYYY-MM-DD. */
   date: string;
-  /** Optional: only if the submitter agreed to be named. */
-  name?: string;
-  institution?: string;
-  gridType: MeshType;
-  filmType: FilmType;
-  route: FabricationRoute;
-  worked: string;
-  didNotWork: string;
-  imaging: string;
-  images: ExperienceImage[];
+  /** The submitter's description (the form's free text). Blank lines start a new paragraph. */
+  text: string;
   /** The submitter agreed to publication (form consent box). Must be true. */
   consent: true;
-  /** Optional design spec (the .json from the Designer), imported from ./experiences/<id>.json. */
+  // Optional: each is shown only if present.
+  /** Only if the submitter agreed to be named. Never copy the email address. */
+  name?: string;
+  institution?: string;
+  gridType?: MeshType;
+  filmType?: FilmType;
+  route?: FabricationRoute;
+  images?: ExperienceImage[];
+  /** The design spec (.json from the Designer), imported from ./experiences/<id>.json. */
   spec?: unknown;
 }
 
-// Newest first. Example of an entry with a spec:
+// Newest first. Smallest entry:
+//
+//   {
+//     id: 'lab-x-hex',
+//     title: 'Hexagonal grid for neurons',
+//     date: '2027-03-01',
+//     text: 'We designed ... and plan to ...\n\nFirst results: ...',
+//     consent: true,
+//   },
+//
+// With optional fields (only what the submitter sent):
 //
 //   import labXSpec from './experiences/lab-x-r12.json';
 //   {
-//     id: 'lab-x-r12',
-//     title: 'Thin parallel bars for lamellae',
-//     date: '2027-03-01',
-//     institution: 'Lab X, Some University',
-//     gridType: 'bars',
-//     filmType: 'continuous',
-//     route: 'maskless',
-//     worked: '...',
-//     didNotWork: '...',
-//     imaging: '...',
-//     images: [{ src: 'experiences/lab-x-r12.jpg', alt: '...', credit: 'J. Doe, Lab X', licence: 'CC BY 4.0' }],
-//     consent: true,
+//     id: 'lab-x-r12', title: '...', date: '2027-03-01', text: '...', consent: true,
+//     name: 'J. Doe', institution: 'Lab X, Some University',
+//     gridType: 'bars', filmType: 'round', route: 'maskless',
+//     images: [{ src: 'experiences/lab-x-r12-1.jpg', alt: '...', credit: 'J. Doe, Lab X', licence: 'CC BY 4.0' }],
 //     spec: labXSpec,
 //   },
 export const EXPERIENCES: Experience[] = [];

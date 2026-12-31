@@ -3,8 +3,8 @@
 /** Placeholder; while FORM_URL equals it, the share button shows "Form coming soon". */
 export const FORM_URL_PLACEHOLDER = 'https://forms.example.org/em-grid-designer-experiences';
 
-// REVIEW: replace with the link to the real form (Google Forms, Microsoft Forms, Tally, ...).
-export const FORM_URL: string = FORM_URL_PLACEHOLDER;
+/** The submission form (free-text description, optional name / institution / email, consent). */
+export const FORM_URL: string = 'https://forms.gle/zEu81ok1XhYxGdE36';
 
 /** True once the real form link is in. */
 export function formReady(url: string = FORM_URL): boolean {
