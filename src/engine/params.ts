@@ -21,6 +21,8 @@ export type ControlId =
   | 'slot-grid-preset' // slot grid: catalog opening dropdown
   | 'opening-length'
   | 'opening-width'
+  | 'slot-shape' // slot grid: capsule or rectangle with rounded corners
+  | 'corner-radius' // slot grid, rounded rectangle only
   | 'hole-grid-preset' // hole grid: catalog diameter dropdown
   | 'opening-diameter'
   | 'hole-diameter'
@@ -60,7 +62,8 @@ export function defaultMesh(type: MeshType): Mesh {
       // REVIEW: 40 µm bars, rings 150 µm apart, 100 µm hub (definition in geometry/radial.ts).
       return { type: 'radial', bar: 40, ringSpacing: 150, hubRadius: 100 };
     case 'slot':
-      return { type: 'slot', length: 2000, width: 1000 }; // Veco L2X1 (src/content/mesh-presets.ts)
+      // Veco L2X1 (src/content/mesh-presets.ts); commercial 2 x 1 mm slots are usually oval.
+      return { type: 'slot', length: 2000, width: 1000, shape: 'capsule' };
     case 'hole':
       // REVIEW: 1000 µm as the default of the Veco 600 / 1000 / 1500 / 2000 µm hole grids.
       return { type: 'hole', diameter: 1000 };
@@ -78,7 +81,9 @@ export function meshControls(mesh: Mesh): ControlId[] {
     case 'radial':
       return ['ring-spacing', 'hub-radius', 'bar'];
     case 'slot':
-      return ['slot-grid-preset', 'opening-length', 'opening-width'];
+      return mesh.shape === 'rounded'
+        ? ['slot-grid-preset', 'opening-length', 'opening-width', 'slot-shape', 'corner-radius']
+        : ['slot-grid-preset', 'opening-length', 'opening-width', 'slot-shape'];
     case 'hole':
       return ['hole-grid-preset', 'opening-diameter'];
   }
@@ -116,6 +121,12 @@ export function meshParams(mesh: Mesh): ParamValue[] {
       return [
         { key: 'opening_length', label: 'opening length (horizontal)', value: n(mesh.length), unit: 'µm' },
         { key: 'opening_width', label: 'opening width', value: n(mesh.width), unit: 'µm' },
+        ...(mesh.shape === 'rounded'
+          ? [
+              { key: 'opening_shape', label: 'opening shape', value: 'rectangle with rounded corners', unit: '' as const },
+              { key: 'corner_radius', label: 'corner radius', value: n(mesh.cornerRadius ?? 0), unit: 'µm' as const },
+            ]
+          : [{ key: 'opening_shape', label: 'opening shape', value: 'capsule (semicircular ends)', unit: '' as const }]),
       ];
     case 'hole':
       return [{ key: 'opening_diameter', label: 'opening diameter', value: n(mesh.diameter), unit: 'µm' }];
@@ -127,7 +138,7 @@ export const MESH_NAMES: Record<MeshType, string> = {
   hex: 'hexagonal mesh',
   bars: 'parallel bars',
   radial: 'radial mesh',
-  slot: 'slot grid (one rectangular opening)',
+  slot: 'slot grid (one oval opening)',
   hole: 'hole grid (one round opening)',
 };
 

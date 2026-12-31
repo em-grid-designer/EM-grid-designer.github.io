@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { ControlId, DesignSpec, Fabrication, FilmSpec, FilmType, GridDesign, Mesh, MeshType } from '../engine/index.ts';
+import type { ControlId, DesignSpec, Fabrication, FilmSpec, FilmType, GridDesign, Mesh, MeshType, SlotShape } from '../engine/index.ts';
 import {
   MAX_DESIGNS,
   FABRICATIONS,
@@ -25,6 +25,7 @@ import {
   loadSpec,
   summarize,
   validateSpec,
+  SLOT_CORNER_RADIUS_DEFAULT,
 } from '../engine/index.ts';
 import { PROFILE } from '../config/profile.ts';
 import { FILM_TYPES, GRID_TYPES } from '../content/catalog.ts';
@@ -208,7 +209,8 @@ export function Designer({ initial, initialError }: { initial?: DesignSpec; init
             help={SLOT_GRID_PRESETS.some((p) => p.length === m.length && p.width === m.width) ? `${m.length} × ${m.width} µm` : undefined}
             onPick={(v) => {
               const p = SLOT_GRID_PRESETS.find((x) => x.code === v);
-              if (p) updateDesign((d) => (d.grid.mesh = { type: 'slot', length: p.length, width: p.width }));
+              // The preset sets the size; the shape stays.
+              if (p) updateDesign((d) => d.grid.mesh.type === 'slot' && Object.assign(d.grid.mesh, { length: p.length, width: p.width }));
             }}
           />
         );
@@ -230,6 +232,43 @@ export function Designer({ initial, initialError }: { initial?: DesignSpec; init
               })
             }
             error={issueAt(at(`grid.mesh.${id === 'opening-length' ? 'length' : 'width'}`))}
+          />
+        );
+      case 'slot-shape':
+        if (m.type !== 'slot') return null;
+        return (
+          <div className="field" key={id}>
+            <label htmlFor="slot-shape">Slot shape</label>
+            <select
+              id="slot-shape"
+              value={m.shape}
+              onChange={(e) => {
+                const v = e.target.value as SlotShape;
+                // The corner radius exists only for the rounded rectangle (standing rule: no stale values).
+                updateDesign((d) => {
+                  if (d.grid.mesh.type !== 'slot') return;
+                  const { cornerRadius: _r, ...size } = d.grid.mesh;
+                  void _r;
+                  d.grid.mesh = v === 'rounded' ? { ...size, shape: 'rounded', cornerRadius: SLOT_CORNER_RADIUS_DEFAULT } : { ...size, shape: 'capsule' };
+                });
+              }}
+            >
+              <option value="capsule">Capsule (semicircular ends)</option>
+              <option value="rounded">Rectangle with rounded corners</option>
+            </select>
+          </div>
+        );
+      case 'corner-radius':
+        if (m.type !== 'slot' || m.shape !== 'rounded') return null;
+        return (
+          <NumberField
+            key={id}
+            label="Corner radius"
+            value={m.cornerRadius ?? 0}
+            range={{ min: L.slotCornerRadius.min, max: Math.min(L.slotCornerRadius.max, m.width / 2) }}
+            step={10}
+            onChange={(v) => updateDesign((d) => d.grid.mesh.type === 'slot' && (d.grid.mesh.cornerRadius = v))}
+            error={issueAt(at('grid.mesh.cornerRadius'))}
           />
         );
       case 'hole-grid-preset':

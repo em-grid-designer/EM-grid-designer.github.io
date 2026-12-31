@@ -36,11 +36,14 @@ describe('questionnaire content', () => {
     }
   });
 
-  it('"Not sure" never excludes a design: no negative rule lists it', () => {
+  // Deliberate exception: the continuous-foil hard filter (onlyWhen) needs a definite
+  // "yes" to cells on the grid and FIB milling (src/content/recommendations.ts).
+  it('"Not sure" never excludes a design: no negative rule or hard filter lists it', () => {
     for (const c of CANDIDATES) {
       for (const r of c.rules) {
         if (r.points < 0) expect(Object.values(r.when).flat(), c.id).not.toContain(UNSURE);
       }
+      for (const f of [c.onlyWhen, c.neverWhen]) if (f) expect(Object.values(f).flat(), c.id).not.toContain(UNSURE);
     }
   });
 
@@ -89,6 +92,22 @@ describe('recommend()', () => {
     }
   });
 
+  it('suggests a continuous foil only for cells grown on the grid with FIB milling, never for single-particle work', () => {
+    const continuous = new Set(CANDIDATES.filter((c) => c.film.type === 'continuous').map((c) => c.id));
+    expect(continuous.size).toBeGreaterThan(0);
+    let shown = 0;
+    for (const a of allAnswerCombos()) {
+      const hit = recommend(a, CANDIDATES).some((x) => continuous.has(x.candidate.id));
+      if (!hit) continue;
+      shown++;
+      expect(a.cellsOnGrid === 'yes' && a.fib === 'yes', JSON.stringify(a)).toBe(true);
+      expect(a.method, JSON.stringify(a)).not.toBe('spa');
+    }
+    // It does appear for cells on the grid with FIB milling (tomography).
+    expect(shown).toBeGreaterThan(0);
+    expect(ids({ sample: 'cells', cellsOnGrid: 'yes', fib: 'yes', cellControl: 'no', temperature: 'cryo', method: 'tomo', clem: 'no' })).toContain('fib-200-continuous');
+  });
+
   it('works with no answers yet and with "Not sure" everywhere', () => {
     expect(recommend({}, CANDIDATES).length).toBeGreaterThanOrEqual(2);
     const unsure = recommend({ sample: UNSURE, temperature: UNSURE, method: UNSURE, clem: UNSURE }, CANDIDATES);
@@ -106,7 +125,6 @@ describe('recommend()', () => {
     [{ sample: 'cells', cellsOnGrid: 'yes', fib: 'no', cellControl: 'no', temperature: 'cryo', method: 'tomo', clem: 'no' }, 'cells-100-r22'],
     [{ sample: 'cells', cellsOnGrid: 'yes', fib: 'yes', cellControl: 'no', temperature: 'cryo', method: 'tomo', clem: 'no' }, 'spa-200-r21'],
     [{ sample: 'cells', cellsOnGrid: 'yes', fib: 'no', cellControl: 'yes', temperature: 'cryo', method: 'tomo', clem: 'no' }, 'cells-elongated-hex'],
-    [{ sample: 'soluble', temperature: 'rt', method: 'screen', clem: 'no' }, 'negstain-400-continuous'],
     [{ sample: 'tissue', temperature: 'rt', method: 'screen', clem: 'no' }, 'sections-slot'],
   ])('top pick for %o is %s', (answers, id) => {
     expect(ids(answers)[0]).toBe(id);

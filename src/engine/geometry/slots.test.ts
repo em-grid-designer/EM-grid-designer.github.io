@@ -172,8 +172,8 @@ describe('hole-free window centres (Ruby clear_center)', () => {
 
 describe('slot grid and hole grid', () => {
   it.each([
-    ['slot grid L2X1', { type: 'slot', length: 2000, width: 1000 } as Mesh, 2000 * 1000],
-    ['slot grid 2 x 0.6 mm', { type: 'slot', length: 2000, width: 600 } as Mesh, 2000 * 600],
+    ['slot grid L2X1 (sharp corners)', { type: 'slot', length: 2000, width: 1000, shape: 'rounded', cornerRadius: 0 } as Mesh, 2000 * 1000],
+    ['slot grid 2 x 0.6 mm (sharp corners)', { type: 'slot', length: 2000, width: 600, shape: 'rounded', cornerRadius: 0 } as Mesh, 2000 * 600],
     ['hole grid 1500 µm', { type: 'hole', diameter: 1500 } as Mesh, Math.PI * 750 * 750],
   ])('%s: gold = disc minus the opening, one opening, connected to the rim', (_n, mesh, area) => {
     const s = spec(mesh, { type: 'bare', openingOffset: 0 });
@@ -204,7 +204,7 @@ describe('slot grid and hole grid', () => {
   }, 60_000);
 
   it('the institution name sits in the rim, clear of the largest catalog openings', () => {
-    for (const mesh of [{ type: 'slot', length: 2000, width: 1000 }, { type: 'hole', diameter: 2000 }] as Mesh[]) {
+    for (const mesh of [{ type: 'slot', length: 2000, width: 1000, shape: 'rounded', cornerRadius: 0 }, { type: 'hole', diameter: 2000 }] as Mesh[]) {
       const s = spec(mesh, { type: 'bare', openingOffset: 0 });
       const r = buildDesign(s, profile, { gridOnly: true });
       const meshR = r.grid.meshR;
@@ -214,9 +214,9 @@ describe('slot grid and hole grid', () => {
   });
 
   it('methods text describes the single opening', () => {
-    const s = spec({ type: 'slot', length: 2000, width: 1000 }, { type: 'bare', openingOffset: 0 });
+    const s = spec({ type: 'slot', length: 2000, width: 1000, shape: 'capsule' }, { type: 'bare', openingOffset: 0 });
     const txt = methodsText(s, profile, buildDesign(s, profile));
-    expect(txt).toContain('slot grid (one rectangular opening) (opening length (horizontal) 2000 µm, opening width 1000 µm); 1 opening gives');
+    expect(txt).toContain('slot grid (one oval opening) (opening length (horizontal) 2000 µm, opening width 1000 µm, opening shape capsule (semicircular ends)); 1 opening gives');
     expect(txt).toContain('The film is removed in the opening');
     expect(txt).toContain('(opening offset 0 µm)');
     expect(txt).not.toMatch(/bars|mesh window|window opening/);
@@ -230,7 +230,7 @@ describe('foil span check (warning, not failure)', () => {
   };
 
   it('warns as untested when foil spans a slot grid opening', () => {
-    const c = span({ type: 'slot', length: 2000, width: 1000 }, { type: 'continuous' })!;
+    const c = span({ type: 'slot', length: 2000, width: 1000, shape: 'capsule' }, { type: 'continuous' })!;
     expect(c.status).toBe('warn');
     expect(c.detail).toBe('Foil spans up to 1000 µm, larger than tested in this process (limit 200 µm).');
   }, 60_000);

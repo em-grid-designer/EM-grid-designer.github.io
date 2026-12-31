@@ -51,12 +51,30 @@ export interface RadialMesh {
  * otherwise solid disc (geometry/opening.ts). The opening stays inside the
  * rim, so it never reaches the institution name.
  */
+/** Slot opening outline: capsule (straight sides, semicircular ends) or rectangle with rounded corners. */
+export type SlotShape = 'capsule' | 'rounded';
+
 export interface SlotGridMesh {
   type: 'slot';
   /** Opening length (horizontal), µm. Veco L2X1: 2000. */
   length: number;
   /** Opening width (vertical), µm. Veco L2X1: 1000. */
   width: number;
+  /** Commercial 2 x 1 mm slot grids are usually oval: capsule is the default. */
+  shape: SlotShape;
+  /** Corner radius, µm (0 = sharp corners): only with shape 'rounded' (absent for a capsule). */
+  cornerRadius?: number;
+}
+
+/** Corner radius actually drawn: width / 2 for a capsule. */
+export function slotCornerRadius(mesh: SlotGridMesh): number {
+  return mesh.shape === 'capsule' ? mesh.width / 2 : Math.min(Math.max(mesh.cornerRadius ?? 0, 0), mesh.width / 2, mesh.length / 2);
+}
+
+/** Area of the slot opening. */
+export function slotOpeningArea(mesh: SlotGridMesh): number {
+  const r = slotCornerRadius(mesh);
+  return mesh.length * mesh.width - (4 - Math.PI) * r * r;
 }
 
 /** Hole grid: one round opening, centred, in an otherwise solid disc. */
@@ -68,6 +86,9 @@ export interface HoleGridMesh {
 
 /** Catalog convention: mesh number = MESH_CONVENTION_UM / pitch (µm). */
 export const MESH_CONVENTION_UM = 25000;
+
+/** Default corner radius of a rounded-rectangle slot, µm. REVIEW. */
+export const SLOT_CORNER_RADIUS_DEFAULT = 100;
 
 /** Mesh types with bars (all except the single-opening slot and hole grids). */
 export type BarMesh = SquareMesh | HexMesh | BarsMesh | RadialMesh;
@@ -122,7 +143,10 @@ export function supportsClearCenter(mesh: Mesh): mesh is SquareMesh | HexMesh {
 
 /** Distance from the grid centre to the farthest point of a slot or hole grid's opening. */
 export function openingReach(mesh: SlotGridMesh | HoleGridMesh): number {
-  return mesh.type === 'hole' ? mesh.diameter / 2 : Math.hypot(mesh.length / 2, mesh.width / 2);
+  if (mesh.type === 'hole') return mesh.diameter / 2;
+  // Farthest point: on a corner arc, r beyond its centre (r = 0: the rectangle corner).
+  const r = slotCornerRadius(mesh);
+  return Math.hypot(mesh.length / 2 - r, mesh.width / 2 - r) + r;
 }
 
 /** Window size: square side, or hexagon across flats. */
@@ -348,9 +372,16 @@ export function loadSpec(json: unknown): DesignSpec {
   // Specs saved before the frame options existed get the defaults.
   const wafer = (w: WaferSpec): WaferSpec => ({ ...w, frame: { ...defaultFrame(), ...w.frame } });
   // The rim notches were removed (the institution name shows the side now).
+  // Slot grids saved before the slot shape existed load as capsules (the
+  // default; no one had used the site yet, see CLAUDE.md "Saved designs").
   const grid = (g: GridSpec & { orientationMark?: unknown }): GridSpec => {
     const { orientationMark: _drop, ...rest } = g;
     void _drop;
+    const m = rest.mesh as SlotGridMesh;
+    if (m.type === 'slot') {
+      const { cornerRadius, ...size } = m;
+      rest.mesh = m.shape === 'rounded' ? { ...size, shape: 'rounded', cornerRadius: cornerRadius ?? SLOT_CORNER_RADIUS_DEFAULT } : { ...size, shape: 'capsule' };
+    }
     return rest;
   };
   if (s && s.version === 1) {
@@ -436,6 +467,11 @@ export function validateSpec(spec: DesignSpec, profile: ProcessProfile): SpecIss
         checkRange(issues, at('grid.mesh.length'), g.mesh.length, L.gridOpening);
         checkRange(issues, at('grid.mesh.width'), g.mesh.width, L.gridOpening);
         if (g.mesh.width > g.mesh.length) issues.push({ path: at('grid.mesh.width'), message: 'width must not exceed the length' });
+        if (g.mesh.shape !== 'capsule' && g.mesh.shape !== 'rounded') issues.push({ path: at('grid.mesh.shape'), message: 'must be "capsule" or "rounded"' });
+        if (g.mesh.shape === 'rounded') {
+          checkRange(issues, at('grid.mesh.cornerRadius'), g.mesh.cornerRadius as number, L.slotCornerRadius);
+          if ((g.mesh.cornerRadius ?? 0) > g.mesh.width / 2) issues.push({ path: at('grid.mesh.cornerRadius'), message: `must not exceed half the width (${+(g.mesh.width / 2).toFixed(1)} µm)` });
+        }
       } else {
         checkRange(issues, at('grid.mesh.diameter'), g.mesh.diameter, L.gridOpening);
       }

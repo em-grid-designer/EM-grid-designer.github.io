@@ -14,6 +14,7 @@ This file is a snapshot: the markers in the code are the source of truth.
 - [ ] **Hexagonal mesh default**: centre spacing 59 µm, bar 9 µm (hexagon 50 µm across flats). Taken from the "standard" hexagon of the mask 2 script.
 - [ ] **Radial grid default**: bars 40 µm, rings 150 µm apart, hub radius 100 µm. Gives 7 rings and 8 → 16 → 32 spokes on the standard grid.
 - [ ] **Round holes default**: R2/1: 2 µm holes, 1 µm spacing, triangular lattice. Triangular matches the Ruby scripts (lattice :rows).
+- [ ] **Slot grid shape**: capsule (straight sides, semicircular ends) by default, as commercial 2 × 1 mm slot grids are usually oval (EMS "Oval Hole 2X1mm", Gilder single slot oval). Option "Rectangle with rounded corners": default corner radius 100 µm (`SLOT_CORNER_RADIUS_DEFAULT`, spec.ts), allowed 0 µm to half the width (`slotCornerRadius` limit 0–1250 µm in the profile).
 - [ ] **Square holes default**: 2 µm side, 2 µm spacing (4 µm pitch), square lattice. On the triangular lattice the gap between rows would be 1.46 µm.
 
 ## `src/engine/geometry/radial.ts` (Radial definition, mirrored in compare_radial.rb)
@@ -58,7 +59,7 @@ This file is a snapshot: the markers in the code are the source of truth.
 - [ ] **Parallel bars: use**: "with the tilt axis along the bars, the bars do not block the beam at high tilt". Tomography claim.
 - [x] **Type D**: removed from the catalog (2026-12-16) with folding grids and random holey films; reasons in catalog.ts.
 - [ ] **Hole grid**: use (serial sections, large flat samples), Veco presets 600 / 1000 / 1500 / 2000 µm, default 1000 µm (params.ts), starts bare.
-- [ ] **Slot grid**: use (serial-section ribbons), presets L2X1 2000 × 1000 µm and 2000 × 600 µm (catalog code of the 2 × 0.6 mm slot unknown, mesh-presets.ts), long axis horizontal, starts bare.
+- [ ] **Slot grid**: use (serial-section ribbons), presets L2X1 2000 × 1000 µm and 2000 × 600 µm (catalog code of the 2 × 0.6 mm slot unknown, mesh-presets.ts), long axis horizontal, starts bare. Oval by default: "Commercial 2 × 1 mm slot grids are usually oval…".
 - [ ] **Elongated holes (film)**: capsule-shaped (rounded ends); "can guide how cells settle and align"; no presets, starts at 2 × 6 µm at a 5 × 9 µm pitch, offset columns, "matches our reference masks".
 - [ ] **Hole-free window centres**: text on round, square and elongated holes; switching on starts at about 2/3 of the window (Designer.tsx).
 - [ ] **Foil span limit**: 200 µm (process-profile.json maxFoilSpan, Film section (i)). Widest opening a 50 nm Au foil is expected to survive.
@@ -66,8 +67,9 @@ This file is a snapshot: the markers in the code are the source of truth.
 - [ ] **Round holes: lattice**: triangular default "as in our reference masks". Check which lattice commercial holey films use before calling either standard.
 - [ ] **Bare mesh: what it does**: "Layer 1 opens every mesh window (every slot of a bar grid)". Use case: add your own film later.
 - [ ] **Bare mesh: plating seed**: "Under the bars and the rim layer 1 stays closed: the Ti/Au there is the plating seed". Process claim.
+- [ ] **Bare mesh: both layers needed**: "Both layers are still needed: the Ti/Au under layer 1 is the plating seed and the release layer, and layer 1 removes the foil inside the windows."
 - [ ] **Bare mesh: opening offset**: default 0 µm; positive grows the openings. Is a small positive default better for misalignment?
-- [ ] **Continuous foil**: "e.g. for negative stain or as a base for your own film". Use cases.
+- [ ] **Continuous foil**: "A gold foil this thick scatters electrons strongly: it is not suited to imaging through the foil in TEM." Main uses "cryo-FIB lamella preparation (cells grown on the grid, milled through the foil) and SEM or correlative work".
 - [ ] **Square holes: description**: side + edge-to-edge spacing; pitch = side + spacing. Same convention as round holes.
 - [ ] **Square holes: default lattice text**: square lattice default; triangular rows offset by half a pitch. Matches the params.ts default.
 
@@ -84,7 +86,7 @@ This file is a snapshot: the markers in the code are the source of truth.
 
 ## `src/content/recommendations.ts` (Help me choose suggestions)
 
-- [ ] **The twelve candidate designs**: 200 mesh R1.2/1.3 · 200 mesh R2/1 (also the FIB pick) · R200 bars R2/2 · 100 mesh R2/2 · hex 60/9 + 2 × 6 µm elongated holes, 35 µm clear centres · 200 mesh + 2 × 8 µm elongated holes · 75 mesh R2/2 (CLEM) · slot grid L2X1 bare · hole grid 1000 µm bare · 400 mesh continuous · 200 mesh bare · hexagonal R2/1. Which designs to offer at all.
+- [ ] **The twelve candidate designs**: 200 mesh R1.2/1.3 · 200 mesh R2/1 (also the FIB pick) · R200 bars R2/2 · 100 mesh R2/2 · hex 60/9 + 2 × 6 µm elongated holes, 35 µm clear centres · 200 mesh + 2 × 8 µm elongated holes · 75 mesh R2/2 (CLEM) · slot grid L2X1 bare · hole grid 1000 µm bare · 200 mesh continuous (only for cells on the grid with FIB milling, never single-particle: hard filter) · 200 mesh bare (now also the room-temperature / negative-stain pick) · hexagonal R2/1. Which designs to offer at all.
 - [ ] **Scoring rules, reasons and sources**: points per answer, the reason shown, and a source note for each rule. The whole file is unreviewed.
 
 ## `src/content/experiences-config.ts` (User experiences form)

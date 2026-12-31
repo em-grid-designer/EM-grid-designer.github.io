@@ -157,6 +157,9 @@ Author: Ben Lagemi (master's thesis work on fabricated EM grids).
     holes (capsule-shaped, film type `elongated`; old specs with `slots` still load), a bare mesh with the foil removed in the windows, or continuous foil).
   - **Layer 2 — grid/mesh** (gold support structure: square mesh 75–400 defined as
     pitch/hole/bar in µm, hexagonal, radial, parallel bars, single hole, slot, finder).
+    The slot grid's opening is a capsule (straight sides, semicircular ends) by
+    default, as commercial 2 × 1 mm slots are oval; option "Rectangle with rounded
+    corners" (`shape: 'rounded'`, `cornerRadius` only then; 0 = sharp).
 - Standard grid outer diameter: 3.05 mm, with a solid rim.
 - Every grid gets a side indicator: the editable institution name (default
   "TECHNION") in the top of the rim, drawn on layer 1 and cut out of layer 2;
@@ -165,6 +168,13 @@ Author: Ben Lagemi (master's thesis work on fabricated EM grids).
   sectors holding different designs so labs can test variants in one run.
 - Alignment marks between the two layers must be large enough to find on the
   mask aligner or the direct-write tool.
+
+## Saved designs (rule from the first public release on)
+Changes must never silently alter how a saved design regenerates: an old spec
+keeps its old geometry. When a default or a shape changes, `loadSpec` maps old
+specs to parameters that rebuild them exactly (e.g. a new field gets the value
+that reproduces the old shape), and a test loads an old spec. Before launch this
+was not needed: slot grids saved before the slot shape existed load as capsules.
 
 ## Hard engineering rules
 - **GDS must use hierarchy**: define a hole once, place it with arrays (AREF/SREF);
@@ -206,6 +216,12 @@ Mark placeholder values visibly in the UI ("provisional").
    (`#/designer?spec=<base64url JSON>`, `src/designer/specLink.ts`, read like
    "Load design": loadSpec, then the usual validation; a damaged link shows an
    error over the default design). The answers stay in sessionStorage for the tab.
+   Rules: "Not sure" never excludes a design (it may add points, never take
+   them away). Deliberate exception: hard filters (`onlyWhen` / `neverWhen` on a
+   candidate). The continuous foil (50 nm gold, not for imaging through it in
+   TEM) is suggested only for cells grown on the grid with FIB milling (a definite
+   "yes" to both), never for single-particle work. A test checks every answer
+   combination still gets 2-3 suggestions.
 3. Designer — grid catalog cards (with an (i) info popover each), film catalog cards
    (with (i)), parameter controls limited by the process profile, wafer setup,
    live preview (wafer / grid / close-up, layer toggles), checks panel, download.

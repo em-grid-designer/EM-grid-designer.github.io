@@ -35,6 +35,8 @@ const FIELD: Record<ControlId, string | null> = {
   'slot-grid-preset': null,
   'opening-length': 'length',
   'opening-width': 'width',
+  'slot-shape': 'shape',
+  'corner-radius': 'cornerRadius',
   'hole-grid-preset': null,
   'opening-diameter': 'diameter',
   'hole-diameter': 'diameter',
@@ -152,7 +154,7 @@ describe('slot and hole grid catalog presets', () => {
     expect(HOLE_GRID_PRESETS).toEqual([600, 1000, 1500, 2000]);
     for (const p of SLOT_GRID_PRESETS) {
       const s = defaultSpec();
-      s.designs[0].grid.mesh = { type: 'slot', length: p.length, width: p.width };
+      s.designs[0].grid.mesh = { type: 'slot', length: p.length, width: p.width, shape: 'capsule' };
       expect(validateSpec(s, profile), p.code).toEqual([]);
     }
     for (const d of HOLE_GRID_PRESETS) {
@@ -160,7 +162,7 @@ describe('slot and hole grid catalog presets', () => {
       s.designs[0].grid.mesh = { type: 'hole', diameter: d };
       expect(validateSpec(s, profile), String(d)).toEqual([]);
     }
-    expect(defaultMesh('slot')).toEqual({ type: 'slot', length: 2000, width: 1000 });
+    expect(defaultMesh('slot')).toEqual({ type: 'slot', length: 2000, width: 1000, shape: 'capsule' });
   });
 
   it('an opening that reaches into the rim is refused', () => {
@@ -169,8 +171,11 @@ describe('slot and hole grid catalog presets', () => {
     s.designs[0].grid.mesh = { type: 'hole', diameter: 2450 };
     expect(validateSpec(s, profile).map((i) => i.path)).toEqual(['designs.0.grid.mesh.diameter']);
     s.designs[0].grid.rimWidth = 215; // mesh radius 1289.5 µm
-    s.designs[0].grid.mesh = { type: 'slot', length: 2400, width: 1200 };
+    // Sharp corners reach hypot(1200, 600) = 1342 µm; a capsule of the same size only 1200 µm.
+    s.designs[0].grid.mesh = { type: 'slot', length: 2400, width: 1200, shape: 'rounded', cornerRadius: 0 };
     expect(validateSpec(s, profile).map((i) => i.path)).toEqual(['designs.0.grid.mesh.length']);
+    s.designs[0].grid.mesh = { type: 'slot', length: 2400, width: 1200, shape: 'capsule' };
+    expect(validateSpec(s, profile)).toEqual([]);
   });
 
   it('elongated holes start at 2 x 6 µm at 5 x 9 µm, offset columns, and are valid', () => {

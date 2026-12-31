@@ -81,10 +81,12 @@ export const GRID_TYPES: CatalogEntry[] = [
     id: 'slot',
     name: 'Slot grid',
     available: true,
-    summary: 'One rectangular slot in a solid disc.',
+    summary: 'One oval slot in a solid disc.',
     info: [
       // REVIEW
-      'A solid gold disc with one rectangular opening in the centre, the usual support for serial sections: a ribbon of sections lies along the slot without bars crossing it.',
+      'A solid gold disc with one elongated opening in the centre, the usual support for serial sections: a ribbon of sections lies along the slot without bars crossing it.',
+      // REVIEW: commercial 2 x 1 mm slot grids are usually oval (e.g. EMS "Oval Hole 2X1mm", Gilder single slot oval); corner radius default 100 µm.
+      'Commercial 2 × 1 mm slot grids are usually oval, so the slot starts as a capsule: straight sides with semicircular ends. Choose "Rectangle with rounded corners" for a squarer slot and set its corner radius (at most half the width; 0 gives sharp corners).',
       // REVIEW: Veco L2X1 (2 × 1 mm) and 2 × 0.6 mm.
       'Pick a catalog slot (L2X1: 2000 × 1000 µm, or 2000 × 600 µm) or Custom. The long axis is horizontal; the grid can be turned in the holder. The opening stays inside the rim, clear of the institution name.',
       // REVIEW
@@ -155,6 +157,8 @@ export const FILM_TYPES: CatalogEntry[] = [
       'Layer 1 opens every mesh window (every slot of a bar grid, the opening of a slot or hole grid), so the foil is removed there and only the gold mesh remains, e.g. to add your own support film later.',
       // REVIEW
       'Under the bars and the rim layer 1 stays closed: the Ti/Au there is the plating seed for the mesh.',
+      // REVIEW
+      'Both layers are still needed: the Ti/Au under layer 1 is the plating seed and the release layer, and layer 1 removes the foil inside the windows.',
       // REVIEW: default 0; a small positive value removes foil right up to the bar edges despite misalignment.
       'The window opening offset grows (positive) or shrinks (negative) each opening relative to its window, to allow for misalignment between the two layers. Openings never reach under the rim.',
     ],
@@ -166,7 +170,11 @@ export const FILM_TYPES: CatalogEntry[] = [
     summary: 'Closed foil over the whole grid.',
     info: [
       // REVIEW
-      'Layer 1 stays empty inside the grid, so a continuous foil covers every window, e.g. for negative stain or as a base for your own film.',
+      'Layer 1 stays empty inside the grid, so a continuous 50 nm gold foil covers every window.',
+      // REVIEW
+      'A gold foil this thick scatters electrons strongly: it is not suited to imaging through the foil in TEM.',
+      // REVIEW
+      'Its main uses are cryo-FIB lamella preparation (cells grown on the grid, milled through the foil) and SEM or correlative work.',
       'The wafer field, bridges and alignment marks are the same as for the other films.',
     ],
   },

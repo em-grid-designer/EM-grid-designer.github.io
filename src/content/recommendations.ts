@@ -12,6 +12,12 @@
 // "Not sure" (UNSURE) falls back to the safest default of its branch: cryo
 // for the temperature, 200 mesh R2/1 for the sample, the data and FIB
 // milling, and "no" for CLEM. It may add points, never take them away.
+//
+// Hard filters: a candidate with `onlyWhen` is shown only when that
+// condition matches, and never when `neverWhen` matches. Deliberate exception
+// to the "Not sure never excludes" rule: the continuous foil (50 nm gold,
+// not for imaging through it in TEM) needs a definite "yes" to cells on the
+// grid and to FIB milling, so "Not sure" does not suggest it.
 import type { FilmSpec, Mesh } from '../engine/spec.ts';
 import { UNSURE } from './questionnaire.ts';
 
@@ -36,6 +42,10 @@ export interface Candidate {
   mesh: Mesh;
   film: FilmSpec;
   base: number;
+  /** Hard filter: shown only when this matches (all listed questions). */
+  onlyWhen?: Record<string, string[]>;
+  /** Hard filter: never shown when this matches. */
+  neverWhen?: Record<string, string[]>;
   rules: Rule[];
 }
 
@@ -225,8 +235,8 @@ export const CANDIDATES: Candidate[] = [
   {
     id: 'sections-slot',
     name: 'Slot grid L2X1, bare',
-    summary: 'One 2000 × 1000 µm slot, no foil: add your own Formvar film for the section ribbon.',
-    mesh: { type: 'slot', length: 2000, width: 1000 },
+    summary: 'One 2000 × 1000 µm oval slot, no foil: add your own Formvar film for the section ribbon.',
+    mesh: { type: 'slot', length: 2000, width: 1000, shape: 'capsule' },
     film: { type: 'bare', openingOffset: 0 },
     base: 0,
     rules: [
@@ -255,34 +265,23 @@ export const CANDIDATES: Candidate[] = [
     ],
   },
   {
-    id: 'negstain-400-continuous',
-    name: '400 mesh, continuous foil',
-    summary: 'Fine square mesh (63 µm pitch) with a closed foil.',
-    mesh: { type: 'square', pitch: 63, bar: 33 },
+    // REVIEW: a 50 nm gold foil scatters electrons strongly, so a continuous foil
+    // is suggested only for cryo-FIB lamellae of cells grown on the grid (hard
+    // filter below), never for single-particle work or plain TEM imaging.
+    id: 'fib-200-continuous',
+    name: '200 mesh, continuous foil',
+    summary: 'Square 200 mesh with a closed 50 nm gold foil, for cells grown on the grid and milled with a cryo-FIB.',
+    mesh: { type: 'square', pitch: 125, bar: 40 },
     film: { type: 'continuous' },
     base: 0,
+    onlyWhen: { cellsOnGrid: ['yes'], fib: ['yes'] },
+    neverWhen: { method: ['spa'] },
     rules: [
       {
-        when: { temperature: ['rt'] },
-        points: 4,
-        reason: 'At room temperature a continuous support film holds the stain and the sample.',
-        source: 'Common practice: negative stain on continuous carbon on 300-400 mesh.',
-      },
-      {
-        when: { method: ['screen'] },
-        points: 4,
-        reason: 'A fine mesh supports the thin film well for quick screening.',
-        source: 'Common practice for negative-stain screening.',
-      },
-      {
-        when: { temperature: ['cryo'], method: ['spa', 'tomo'] },
-        points: -3,
-        source: 'A continuous foil adds background in cryo data collection.',
-      },
-      {
-        when: { sample: ['tissue'] },
-        points: -3,
-        source: 'Sections need large openings, not a fine mesh.',
+        when: { fib: ['yes'] },
+        points: 7,
+        reason: 'Cells spread on a closed foil and the FIB mills the lamella through it, so the foil needs no holes.',
+        source: 'REVIEW: continuous foils as a substrate for cryo-FIB lamella preparation of adherent cells.',
       },
     ],
   },
@@ -294,6 +293,13 @@ export const CANDIDATES: Candidate[] = [
     film: { type: 'bare', openingOffset: 0 },
     base: 0,
     rules: [
+      {
+        // REVIEW: replaces the former continuous-foil suggestion for room temperature.
+        when: { temperature: ['rt'] },
+        points: 4,
+        reason: 'At room temperature (e.g. negative stain), a bare mesh lets you add your own thin carbon or Formvar support film.',
+        source: 'Common practice: negative stain on a thin continuous carbon film; our 50 nm gold foil is too thick to image through.',
+      },
       {
         when: { sample: ['membrane', 'soluble'], method: ['spa'] },
         points: 1,

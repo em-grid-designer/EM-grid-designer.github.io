@@ -25,6 +25,8 @@ function controlRange(c: ControlId, type: string, p: ProcessProfile): [string, R
       return ['length', L.gridOpening];
     case 'opening-width':
       return ['width', L.gridOpening];
+    case 'corner-radius':
+      return ['corner radius', L.slotCornerRadius];
     case 'opening-diameter':
       return ['diameter', L.gridOpening];
     case 'hole-diameter':

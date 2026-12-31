@@ -47,7 +47,9 @@ export function visibleQuestions(answers: Answers, questions: Question[] = QUEST
 /** Score every candidate and return the best 2-3, best first (ties keep the list order). */
 export function recommend(answers: Answers, candidates: Candidate[], max = MAX_RECOMMENDATIONS): Recommendation[] {
   const given = pruneAnswers(answers);
-  const scored = candidates.map((candidate, k) => {
+  // Hard filters (onlyWhen / neverWhen) first; scoring only orders what is left.
+  const allowed = candidates.filter((c) => (!c.onlyWhen || matches(c.onlyWhen, given)) && !(c.neverWhen && matches(c.neverWhen, given)));
+  const scored = allowed.map((candidate, k) => {
     let score = candidate.base;
     const reasons: string[] = [];
     for (const r of candidate.rules) {

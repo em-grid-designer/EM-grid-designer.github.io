@@ -62,7 +62,7 @@ describe.each([
   ['parallel bars R100', { type: 'bars', bar: 50, slot: 200 } as Mesh],
   ['parallel bars R200', { type: 'bars', bar: 40, slot: 85 } as Mesh],
   ['radial', { type: 'radial', bar: 40, ringSpacing: 150, hubRadius: 100 } as Mesh],
-  ['slot grid L2X1', { type: 'slot', length: 2000, width: 1000 } as Mesh],
+  ['slot grid L2X1 (sharp corners)', { type: 'slot', length: 2000, width: 1000, shape: 'rounded', cornerRadius: 0 } as Mesh],
   ['hole grid 1000 µm', { type: 'hole', diameter: 1000 } as Mesh],
 ])('bare mesh (%s)', (_n, mesh) => {
   it.each([0, 3, -4])('layer 1 = windows grown by %i µm, clipped at the mesh radius; nothing under bars or rim', (d) => {

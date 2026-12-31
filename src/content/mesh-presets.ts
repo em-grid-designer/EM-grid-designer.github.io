@@ -49,7 +49,7 @@ export const BAR_PRESETS: BarPreset[] = [
 /** Default parallel bar grid: R200. */
 export const DEFAULT_BAR_PRESET = BAR_PRESETS[1];
 
-/** Slot grid from the commercial catalog: one rectangular opening. */
+/** Slot grid from the commercial catalog: one opening (oval by default, see the slot shape). */
 export interface SlotGridPreset {
   /** Catalog code or name. */
   code: string;
